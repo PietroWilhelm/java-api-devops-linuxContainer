@@ -49,7 +49,7 @@ docker start mysql-dimdim
 
 docker start api-dimdim
 
-## 4. (Opcional, mas PROFISSIONAL)
+## 4. (Opcional)
 
 Mostrar que está rodando:
 
