@@ -1,11 +1,12 @@
 # java-api-devops-linuxContainer
+
 # 🚀 Projeto DimDim API - Checkpoint DevOps
 
 ## 📌 Descrição
 
-Este projeto consiste em uma aplicação **Java Spring Boot** integrada a um banco de dados **MySQL**, utilizando **Docker** para containerização e execução em ambiente cloud (Azure VM).
+Aplicação **Java Spring Boot** com banco **MySQL**, containerizada com **Docker**.
 
-A aplicação implementa um CRUD de transações financeiras.
+Implementa um CRUD de transações financeiras.
 
 ---
 
@@ -14,9 +15,7 @@ A aplicação implementa um CRUD de transações financeiras.
 * 🐳 Docker
 * ☕ Java 17 + Spring Boot
 * 🗄️ MySQL 8
-* ☁️ Azure Virtual Machine
-
-A comunicação entre os containers ocorre por meio de uma **rede Docker interna**.
+* ☁️ Execução local ou em VM (Azure)
 
 ---
 
@@ -29,84 +28,133 @@ A comunicação entre os containers ocorre por meio de uma **rede Docker interna
 
 ---
 
-## 1. Ligar a VM
+# 🖥️ 1. Execução LOCAL
 
-Conectar via SSH normalmente:
+## 🔧 Pré-requisitos
 
-ssh adminlnx@IP_DA_VM
+* Docker instalado
 
-## 2. Verificar containers
-docker ps -a
+---
 
- Deve aparecer:
+## 🗄️ Build da imagem MySQL
 
-mysql-dimdim
-api-dimdim
-## 3. Subir containers (se não estiverem rodando)
-docker start mysql-dimdim
+```bash id="s5n0e9"
+cd mysql-dimdim
+docker build -f Dockerfile.mysql -t mysql-dimdim .
+```
 
- espera ~10 segundos
+---
 
-docker start api-dimdim
+## 🧱 Criar rede e volume
 
-## 4. (Opcional)
+```
+docker volume create mysql-dimdim-data
+docker network create dimdim-network
+```
 
-Mostrar que está rodando:
+---
 
+## 🚀 Executar container MySQL
+
+```
+docker run -d \
+  --name mysql-dimdim \
+  --network dimdim-network \
+  -p 3306:3306 \
+  -v mysql-dimdim-data:/var/lib/mysql \
+  mysql-dimdim
+```
+
+---
+
+## ☕ Build da API
+
+```
+cd ../transacoes-api
+docker build -f Dockerfile.api -t api-dimdim .
+```
+
+---
+
+## 🚀 Executar container da API
+
+```
+docker run -d \
+  --name api-dimdim \
+  --network dimdim-network \
+  -p 8080:8080 \
+  api-dimdim
+```
+
+---
+
+## 📊 Verificar containers
+
+```bash id="k4y1vx"
 docker ps
-
-
-##  5. Testes da API
-
-###  Listar transações
-
-```bash
-curl -X GET http://localhost:8080/api/transacoes
 ```
 
 ---
 
-###  Criar transação
+# 🧪 Testes da API
 
-```bash
-curl -X POST http://localhost:8080/api/transacoes \
- -H "Content-Type: application/json" \
- -d '{"descricao":"Compra mercado","valor":100}'
+## 🔍 Listar
+
 ```
-
----
-
-###  Atualizar transação
-
-```bash
-curl -X PUT http://localhost:8080/api/transacoes/1 \
- -H "Content-Type: application/json" \
- -d '{"descricao":"Alterado","valor":200,"dataTransacao":"2024-06-18T00:00:00"}'
-```
-
----
-
-###  Remover transação
-
-```bash
-curl -X DELETE http://localhost:8080/api/transacoes/id
-```
-
----
-
-
-##  Acesso à aplicação
-
-###  Local (dentro da VM)
-
-```bash
 curl http://localhost:8080/api/transacoes
 ```
 
 ---
 
-###  Externo (via navegador)
+## ➕ Criar
 
-```text
-(http://102.37.154.61:8080/api/transacoes)
+```
+curl -X POST http://localhost:8080/api/transacoes \
+ -H "Content-Type: application/json" \
+ -d '{"descricao":"Teste","valor":100}'
+```
+
+---
+
+# 🌐 Acesso
+
+👉 No navegador:
+
+```
+http://localhost:8080/api/transacoes
+```
+
+---
+
+# ☁️ 2. Execução na VM (Azure)
+
+## 🔑 Acessar VM
+
+```bash
+ssh adminlnx@IP_DA_VM
+```
+
+---
+
+## ▶️ Subir containers
+
+```
+docker start mysql-dimdim
+docker start api-dimdim
+```
+
+---
+
+## 📊 Verificar
+
+```
+docker ps
+```
+
+---
+
+## 🧪 Testar na VM
+
+```
+curl http://localhost:8080/api/transacoes
 ```
